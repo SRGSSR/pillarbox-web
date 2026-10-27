@@ -13,7 +13,15 @@ import pillarbox from '../../src/pillarbox.js';
 
 jest.mock('../../src/dataProvider/services/DataProvider.js');
 jest.mock('../../src/utils/Image.js');
-jest.mock('../../src/pillarbox.js');
+jest.mock('../../src/pillarbox.js', () => {
+  const mockedModule = jest.createMockFromModule('../../src/pillarbox.js');
+
+  mockedModule.default.createLogger.mockReturnValue({
+    error: jest.fn(),
+  });
+
+  return mockedModule;
+});
 
 window.MediaError = jest.fn().mockRejectedValue({ MEDIA_ERR_ABORTED: 1 });
 
@@ -70,7 +78,7 @@ describe('SrgSsr', () => {
         check: jest.fn().mockResolvedValue({}),
       },
       eme: {
-        legacyFairplayIsUsed : false
+        legacyFairplayIsUsed: false
       },
       error: jest.fn(),
       isDisposed: jest.fn().mockReturnValue(false),
@@ -860,10 +868,16 @@ describe('SrgSsr', () => {
     it('should trigger a srgssr/chapter event when cue changes', () => {
       SrgSsr.cuechangeEventProxy(player);
 
+      const chapter = { title: 'chapter 1' };
       const chapterCue = {
         startTime: 10,
         endTime: 20,
-        text: 'chapter 1',
+        text: JSON.stringify(chapter),
+      };
+      const data = {
+        startTime: 10,
+        endTime: 20,
+        ...chapter
       };
       const chaptersTrack = {
         id: 'srgssr-chapters',
@@ -880,17 +894,23 @@ describe('SrgSsr', () => {
 
       expect(player.trigger).toHaveBeenCalledWith({
         type: 'srgssr/chapter',
-        data: chapterCue,
+        data
       });
     });
 
     it('should trigger a srgssr-intervals event when cue changes', () => {
       SrgSsr.cuechangeEventProxy(player);
 
+      const interval = { type: 'OPENING_CREDITS' };
       const intervalCue = {
         startTime: 10,
         endTime: 20,
-        text: 'interval 1',
+        text: JSON.stringify(interval),
+      };
+      const data = {
+        startTime: 10,
+        endTime: 20,
+        ...interval
       };
       const intervalsTrack = {
         id: 'srgssr-intervals',
@@ -907,8 +927,34 @@ describe('SrgSsr', () => {
 
       expect(player.trigger).toHaveBeenCalledWith({
         type: 'srgssr/interval',
-        data: intervalCue,
+        data,
       });
+    });
+
+    it('should log an error and not trigger an event when cue text is invalid JSON', () => {
+      SrgSsr.cuechangeEventProxy(player);
+
+      const logger = Pillarbox.createLogger();
+      const invalidCue = {
+        startTime: 10,
+        endTime: 20,
+        text: '{invalid json',
+      };
+      const chaptersTrack = {
+        id: 'srgssr-chapters',
+        activeCues: [invalidCue],
+        addEventListener: jest.fn(),
+      };
+      const addTrack = player.textTracks().on.mock.calls[0][1];
+
+      addTrack({ track: chaptersTrack });
+
+      const cueChange = chaptersTrack.addEventListener.mock.calls[0][1];
+
+      cueChange();
+
+      expect(player.trigger).not.toHaveBeenCalled();
+      expect(logger.error).toHaveBeenCalledWith(expect.any(SyntaxError));
     });
   });
 
@@ -1372,6 +1418,55 @@ describe('SrgSsr', () => {
 
   /**
    *****************************************************************************
+   * parseCueData **************************************************************
+   *****************************************************************************
+   */
+  describe('parseCueData', () => {
+    it('should return undefined when cue is undefined', () => {
+      expect(SrgSsr.parseCueData()).toBeUndefined();
+    });
+
+    it('should return startTime and endTime when cue text is empty', () => {
+      const cue = {
+        startTime: 69,
+        endTime: 420,
+        text: '',
+      };
+
+      expect(SrgSsr.parseCueData(cue)).toEqual({
+        startTime: 69,
+        endTime: 420,
+      });
+    });
+
+    it('should merge startTime, endTime and parsed JSON from cue text', () => {
+      const metadata = { title: 'chapter 1', urn: 'urn:rts:video:123' };
+      const cue = {
+        startTime: 69,
+        endTime: 420,
+        text: JSON.stringify(metadata),
+      };
+
+      expect(SrgSsr.parseCueData(cue)).toEqual({
+        startTime: 69,
+        endTime: 420,
+        ...metadata,
+      });
+    });
+
+    it('should throw a SyntaxError when cue text is invalid JSON', () => {
+      const cue = {
+        startTime: 69,
+        endTime: 420,
+        text: '{invalid json',
+      };
+
+      expect(() => SrgSsr.parseCueData(cue)).toThrow(SyntaxError);
+    });
+  });
+
+  /**
+   *****************************************************************************
    * pillarboxMonitoring *******************************************************
    *****************************************************************************
    */
@@ -1522,10 +1617,41 @@ describe('SrgSsr', () => {
         const spyOnPlayerTrigger = jest.spyOn(player, 'trigger');
         const middleware = SrgSsr.middleware(player);
         const currentTime = 13;
+        const blockedSegment = {
+          blockReason: 'LEGAL'
+        };
         const blockedSegmentCue = {
           startTime: 10,
           endTime: 20,
-          text: JSON.stringify('data')
+          text: JSON.stringify(blockedSegment)
+        };
+        const endTimeWithTolerance = blockedSegmentCue.endTime + 0.1;
+        const data = {
+          startTime: 10,
+          endTime: endTimeWithTolerance,
+          ...blockedSegment
+        };
+
+        player.textTracks().getTrackById.mockReturnValueOnce({
+          activeCues: [blockedSegmentCue]
+        });
+
+        expect(middleware.currentTime(currentTime)).toBe(endTimeWithTolerance);
+        expect(spyOnPlayerCurrentTime).toHaveBeenCalledWith(endTimeWithTolerance);
+        expect(spyOnPlayerTrigger)
+          .toHaveBeenCalledWith({ 'type': 'srgssr/blocked-segment', data });
+      });
+
+      it('should log an error and still skip the blocked segment when cue text is invalid JSON', () => {
+        const spyOnPlayerCurrentTime = jest.spyOn(player, 'currentTime');
+        const spyOnPlayerTrigger = jest.spyOn(player, 'trigger');
+        const logger = Pillarbox.createLogger();
+        const middleware = SrgSsr.middleware(player);
+        const currentTime = 13;
+        const blockedSegmentCue = {
+          startTime: 10,
+          endTime: 20,
+          text: '{invalid json'
         };
         const endTimeWithTolerance = blockedSegmentCue.endTime + 0.1;
 
@@ -1535,7 +1661,8 @@ describe('SrgSsr', () => {
 
         expect(middleware.currentTime(currentTime)).toBe(endTimeWithTolerance);
         expect(spyOnPlayerCurrentTime).toHaveBeenCalledWith(endTimeWithTolerance);
-        expect(spyOnPlayerTrigger).toHaveBeenCalledWith({ 'data': blockedSegmentCue, 'type': 'srgssr/blocked-segment' });
+        expect(spyOnPlayerTrigger).not.toHaveBeenCalled();
+        expect(logger.error).toHaveBeenCalledWith(expect.any(SyntaxError));
       });
     });
 
