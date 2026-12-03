@@ -12,6 +12,7 @@
   right: 0;
   bottom: 0;
   left: unset;
+
   width: 100%;
   margin: 0;
 }
@@ -19,12 +20,15 @@
 .vjs-menu-button-popup .vjs-menu .vjs-menu-content {
   right: 50%;
   bottom: 5em;
+  transform: translateX(50%);
+
+  overscroll-behavior: contain;
   display: grid;
   gap: .25em;
+
   min-width: 13em;
   padding: 1em .5em;
-  background: rgba(22,22,22,.95);
   border-radius: .5em;
-  transform: translateX(50%);
-  overscroll-behavior: contain;
+
+  background: rgba(22,22,22,.95);
 }
