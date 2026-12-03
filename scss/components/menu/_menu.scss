@@ -19,8 +19,8 @@
 
 
   .vjs-selected {
+    pointer-events: none;
     color: #222;
     background-color: #fff;
-    pointer-events: none;
   }
 }

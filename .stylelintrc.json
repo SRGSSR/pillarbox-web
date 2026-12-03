@@ -1,0 +1,12 @@
+{
+  "extends": ["stylelint-config-clean-order/error"],
+  "customSyntax": "postcss-scss",
+  "overrides": [
+    {
+      "files": ["scss/pillarbox.scss"],
+      "rules": {
+        "order/order": null
+      }
+    }
+  ]
+}
