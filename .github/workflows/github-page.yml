@@ -5,6 +5,9 @@ on:
     workflows: ["Pre-release tag"]
     types: [completed]
 
+env:
+  HUSKY: '0'
+
 jobs:
   github-page:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
@@ -23,9 +26,7 @@ jobs:
       - name: Install dependencies
         env :
           CI: true
-        run: |
-          npm pkg delete scripts.prepare
-          npm ci
+        run: npm ci
 
       - name: Run build Github Page
         run: |
