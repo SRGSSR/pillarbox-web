@@ -282,7 +282,6 @@ class SRGAnalytics {
     let language = 'und';
 
     if (currentTrack && !!currentTrack.language) {
-      // eslint-disable-next-line prefer-destructuring
       language = currentTrack.language;
     }
 
@@ -299,7 +298,6 @@ class SRGAnalytics {
     let language = 'und';
 
     if (currentTrack && !!currentTrack.language) {
-      // eslint-disable-next-line prefer-destructuring
       language = currentTrack.language;
     }
 
