@@ -31,6 +31,7 @@ class Image {
    *
    * @returns {String|undefined} the image scaling URL.
    */
+  // eslint-disable-next-line complexity
   static scale(
     { url, width = SCALE.WIDTH_960, format = FORMAT.JPG } = {},
     imageServiceUrl = IMAGE_SERVICE_URL
