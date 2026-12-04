@@ -6,6 +6,9 @@ on:
     branches:
       - main
 
+env:
+  HUSKY: '0'
+
 jobs:
   quality:
     runs-on: ubuntu-latest
@@ -22,9 +25,7 @@ jobs:
       - name: Install dependencies
         env :
           CI: true
-        run: |
-          npm pkg delete scripts.prepare
-          npm ci
+        run: npm ci
 
       - name: Run JS and CSS linters
         run: |

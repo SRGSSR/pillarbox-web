@@ -5,6 +5,9 @@ on:
     branches:
       - main
 
+env:
+  HUSKY: '0'
+
 jobs:
   publish-dist-tag:
     runs-on: ubuntu-latest
@@ -41,9 +44,7 @@ jobs:
       - name: Install dependencies
         env :
           CI: true
-        run: |
-          npm pkg delete scripts.prepare
-          npm ci
+        run: npm ci
 
       - name: Run build
         run: |

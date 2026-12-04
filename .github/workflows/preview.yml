@@ -10,6 +10,9 @@ on:
 
 concurrency: preview-${{ github.ref }}
 
+env:
+  HUSKY: '0'
+
 jobs:
   deploy-preview:
     if: github.event.pull_request.head.repo.full_name == github.repository
@@ -28,9 +31,7 @@ jobs:
         if: github.event.action != 'closed'
         env:
           CI: true
-        run: |
-          npm pkg delete scripts.prepare
-          npm ci
+        run: npm ci
 
       - name: Run build
         if: github.event.action != 'closed'
