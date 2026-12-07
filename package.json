@@ -62,12 +62,11 @@
   },
   "homepage": "https://www.pillarbox.ch/",
   "devDependencies": {
-    "@babel/core": "^7.24.1",
-    "@babel/preset-env": "^7.24.1",
+    "@babel/core": "^8.1.5",
+    "@babel/preset-env": "^8.1.5",
     "@commitlint/cli": "^18.4.3",
     "@commitlint/config-conventional": "^18.4.3",
-    "@rollup/plugin-babel": "^6.0.4",
-    "@rollup/plugin-terser": "^0.4.4",
+    "@rolldown/plugin-babel": "^0.3.2",
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/git": "^10.0.1",
     "@semantic-release/github": "^ 9.2.5",
@@ -92,7 +91,7 @@
     "stylelint-order": "^6.0.4",
     "typescript": "^5.3.3",
     "video.js": "8.23.7",
-    "vite": "^7.1.9"
+    "vite": "^8.4.1"
   },
   "dependencies": {
     "videojs-contrib-eme": "5.5.2"
