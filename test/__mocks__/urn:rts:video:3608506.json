@@ -193,7 +193,72 @@
           }
         }
       ]
-    }
+    },
+            {
+          "id": "3608506_program_1500138787",
+          "mediaType": "VIDEO",
+          "vendor": "RTS",
+          "urn": "urn:rts:video:3608506_program_1500138787",
+          "title": "Maman Noël cherche l'amour",
+          "description": "Pour sa liste de Noël, le vœu le plus cher de Megan, 9 ans, est d’aider sa mère Cara à trouver le véritable amour. Lorsque la lettre de Megan se perd et devient virale, le journaliste Chet Walters, chargé de couvrir les fêtes, va aider Cara dans ses rendez-vous amoureux.",
+          "imageUrl": "https://kingfisher.rts.ch/res/img/cdns3/sherlock/urn:orphea-image:1040657",
+          "imageTitle": "Maman Noël cherche l'amour",
+          "type": "EPISODE",
+          "date": "2026-12-07T15:00:00+01:00",
+          "duration": 5415000,
+          "playableAbroad": false,
+          "displayable": true,
+          "fullLengthUrn": "urn:rts:video:3608506",
+          "position": -1,
+          "noEmbed": false,
+          "analyticsMetadata": {
+            "media_urn": "urn:rts:video:3608506_program_1500138787",
+            "media_segment_length": "5415",
+            "media_episode_length": "0",
+            "media_segment_id": "3608506_program_1500138787",
+            "media_type": "Video",
+            "media_duration_category": "long",
+            "media_segment": "Maman Noël cherche l'amour",
+            "media_is_geoblocked": "true",
+            "media_sub_set_id": "SEGMENT",
+            "media_signlanguage_on": "false"
+          },
+          "fullLengthMarkIn": 0,
+          "fullLengthMarkOut": 5415000
+        },
+        {
+          "id": "3608506_program_1602258455",
+          "mediaType": "VIDEO",
+          "vendor": "RTS",
+          "urn": "urn:rts:video:3608506_program_1602258455",
+          "title": "HPI",
+          "lead": "Mosaïque",
+          "description": "Plusieurs semaines ont passé et le ventre de Morgane s'est bien arrondi, ce qui rend les enquêtes encore plus pénibles pour elle. Et si le meurtre d'une influenceuse en plein direct sur les réseaux sociaux va donner du fil à retordre aux enquêteurs, c'est bien le test de paternité commandé par Thea qui va générer tous les fantasmes dans cet épisode : qui de David, Timothée ou Karadec est le père du bébé ?",
+          "imageUrl": "https://kingfisher.rts.ch/res/img/cdns3/sherlock/urn:timecode-image:ZA088434@10:00:44:11",
+          "imageTitle": "HPI",
+          "type": "SCHEDULED_LIVESTREAM",
+          "date": "2026-12-07T16:50:00+01:00",
+          "duration": 3431000,
+          "playableAbroad": false,
+          "displayable": true,
+          "fullLengthUrn": "urn:rts:video:3608506",
+          "position": -1,
+          "noEmbed": false,
+          "analyticsMetadata": {
+            "media_urn": "urn:rts:video:3608506_program_1602258455",
+            "media_segment_length": "0",
+            "media_episode_length": "0",
+            "media_segment_id": "3608506_program_1602258455",
+            "media_type": "Video",
+            "media_duration_category": "infinit.livestream",
+            "media_segment": "Livestream",
+            "media_is_geoblocked": "true",
+            "media_sub_set_id": "SCHEDULED_LIVESTREAM",
+            "media_signlanguage_on": "false"
+          },
+          "fullLengthMarkIn": 6600000,
+          "fullLengthMarkOut": 10031000
+        }
   ],
   "analyticsData": {
     "srg_pr_id": "2107921",
