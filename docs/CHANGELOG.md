@@ -1,3 +1,10 @@
+# [1.41.0](https://github.com/SRGSSR/pillarbox-web/compare/v1.40.4...v1.41.0) (2026-12-08)
+
+
+### Features
+
+* **media-composition:** expose chapters for scheduled livestreams ([7e074ca](https://github.com/SRGSSR/pillarbox-web/commit/7e074ca68d999ef0e2422ae6811014fa5827ed22))
+
 ## [1.40.4](https://github.com/SRGSSR/pillarbox-web/compare/v1.40.3...v1.40.4) (2026-10-22)
 
 
