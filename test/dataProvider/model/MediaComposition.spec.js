@@ -317,8 +317,12 @@ describe('MediaComposition', () => {
       expect(mediaCompositionUrnForumAudioWithAVideoChapter.getChapters()).toHaveLength(0);
     });
 
-    it('should return an empty array when the chapter is not an EPISODE', () => {
-      expect(mediaCompositionUrnScheduleLiveStreamChapters.getChapters()).toHaveLength(0);
+    it('should return an array with chapters if the stream type is SCHEDULED_LIVESTREAM', () => {
+      expect(mediaCompositionUrnScheduleLiveStreamChapters.getChapters()).toHaveLength(2);
+    });
+
+    it('should return an empty array if the stream type is LIVESTREAM', () => {
+      expect(mediaCompositionUrnRts1Drm.getChapters()).toHaveLength(0);
     });
   });
 
