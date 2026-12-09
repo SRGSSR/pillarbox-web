@@ -15,8 +15,15 @@ import '../lang/it.js';
 import '../lang/rm.js';
 
 /** @import Player from 'video.js/dist/types/player' */
+/** @import log from 'video.js/dist/types/utils/log' */
 /** @import {Chapter, MainResource, Segment, Subtitle, TimeInterval} from '../dataProvider/model/typedef' */
 /** @import {ComposedSrcMediaData, MainResourceWithKeySystems} from './typedef' */
+
+/**
+ * @ignore
+ * @type {typeof log}
+ */
+const SrgSsrMiddlewareLogger = Pillarbox.createLogger('SrgSsrMiddleware');
 
 /**
  * @class SrgSsr
@@ -309,14 +316,29 @@ class SrgSsr {
    * @param {Player} player
    */
   static cuechangeEventProxy(player) {
+    const trackEventMap = {
+      'srgssr-chapters': 'srgssr/chapter',
+      'srgssr-intervals': 'srgssr/interval',
+    };
+
     player.textTracks().on('addtrack', /** @param {{ track: TextTrack }} */({ track }) => {
-      if (!['srgssr-chapters', 'srgssr-intervals'].includes(track.id)) return;
+      const type = trackEventMap[track.id];
+
+      if (!type) return;
 
       track.addEventListener('cuechange', () => {
         const [cue] = Array.from(track.activeCues || []);
-        const type = track.id.includes('srgssr-chapters') ? 'srgssr/chapter' : 'srgssr/interval';
 
-        player.trigger({ type, data: cue });
+        try {
+          const data = SrgSsr.parseCueData(cue);
+
+          player.trigger({
+            type,
+            data
+          });
+        } catch (error) {
+          SrgSsrMiddlewareLogger.error(error);
+        }
       });
     });
   }
@@ -586,8 +608,18 @@ class SrgSsr {
     // some safaris.
     const endTimeWithTolerance = blockedSegment.endTime + 0.1;
 
-    // proxy for handling cuechange events at the player level
-    player.trigger({ type: 'srgssr/blocked-segment', data: blockedSegment });
+    try {
+      const data = {
+        ...SrgSsr.parseCueData(blockedSegment),
+        endTime: endTimeWithTolerance
+      };
+
+      // proxy for handling cuechange events at the player level
+      player.trigger({ type: 'srgssr/blocked-segment', data });
+    } catch (error) {
+      SrgSsrMiddlewareLogger.error(error);
+    }
+
     player.currentTime(endTimeWithTolerance);
 
     return endTimeWithTolerance;
@@ -668,6 +700,23 @@ class SrgSsr {
     if (player.isDisposed() || this.dataProviderError(player, error)) return;
 
     return next(error);
+  }
+
+  /**
+   * Parses a text track cue into a normalized data object.
+   *
+   * @param {VTTCue} [cue]
+   *
+   * @returns {Object|undefined}
+   */
+  static parseCueData(cue) {
+    if (!cue) return undefined;
+
+    return {
+      startTime: cue.startTime,
+      endTime: cue.endTime,
+      ...JSON.parse(cue.text || null)
+    };
   }
 
   /**
