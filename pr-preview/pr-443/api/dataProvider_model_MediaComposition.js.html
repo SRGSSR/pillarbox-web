@@ -88,10 +88,10 @@ class MediaComposition {
    */
   getChapters() {
     const AUDIO = 'AUDIO';
-    const EPISODE = 'EPISODE';
+    const LIVESTREAM = 'LIVESTREAM';
 
     if (this.getMainChapter().mediaType === AUDIO ||
-    this.getMainChapter().type !== EPISODE) return [];
+      this.getMainChapter().type === LIVESTREAM) return [];
 
     return this.chapterList.filter(({ fullLengthUrn, mediaType }) => {
       return this.getMainChapter().urn === fullLengthUrn
