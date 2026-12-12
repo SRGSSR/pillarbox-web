@@ -33,6 +33,7 @@ class PillarboxMonitoring {
    * @param {number} [options.heartbeatInterval=30000] The interval in milliseconds for sending heartbeat signals
    * @param {string} [options.beaconUrl='https://monitoring.pillarbox.ch/api/events'] The URL for the monitoring beacon
    */
+  // eslint-disable-next-line complexity
   constructor(player, {
     playerName = 'none',
     playerVersion = 'none',
