@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
-import babel from '@rollup/plugin-babel';
-import terser from '@rollup/plugin-terser';
+import babel from '@rolldown/plugin-babel';
+import babelConfig from './babel.config.json' with { type: 'json' };
 
 const outroScript = `
 window.pillarbox = pillarbox;
@@ -8,15 +8,21 @@ window.videojs = window.pillarbox;
 `.trim();
 
 export default defineConfig({
-  esbuild: false,
+  plugins: [
+    babel({
+      presets: babelConfig.presets
+    })
+  ],
+  oxc: false,
   build: {
     sourcemap: true,
     emptyOutDir: false,
+    minify: false,
     lib: {
       name: 'pillarbox',
       entry: './build.js'
     },
-    rollupOptions: {
+    rolldownOptions: {
       output: [
         {
           name: 'srgssr',
@@ -24,7 +30,13 @@ export default defineConfig({
           exports: 'named',
           format: 'umd',
           outro: outroScript,
-          plugins: [terser()]
+          // The minifier targets esnext by default and would otherwise emit
+          // syntax (`??`, `||=`, ...) unsupported by the oldest babel targets.
+          minify: {
+            compress: { target: 'es2015' },
+            mangle: true
+          },
+          comments: false
         },
         {
           name: 'srgssr',
@@ -33,11 +45,7 @@ export default defineConfig({
           format: 'umd',
           outro: outroScript,
         }
-      ],
-      plugins: [babel({
-        babelHelpers: 'bundled',
-        exclude: 'node_modules/**'
-      })]
+      ]
     }
   }
 });

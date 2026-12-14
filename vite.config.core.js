@@ -1,16 +1,23 @@
 import { defineConfig } from 'vite';
-import babel from '@rollup/plugin-babel';
+import babel from '@rolldown/plugin-babel';
+import babelConfig from './babel.config.json' with { type: 'json' };
 
 export default defineConfig({
-  esbuild: false,
+  plugins: [
+    babel({
+      presets: babelConfig.presets
+    })
+  ],
+  oxc: false,
   build: {
     sourcemap: true,
     emptyOutDir: false,
+    minify: false,
     lib: {
       name: 'pillarbox',
       entry: './src/pillarbox.js'
     },
-    rollupOptions: {
+    rolldownOptions: {
       external: ['video.js', 'videojs-contrib-eme'],
       output: [
         {
@@ -21,11 +28,7 @@ export default defineConfig({
           format: 'cjs',
           entryFileNames: '[name]-core.cjs'
         }
-      ],
-      plugins: [babel({
-        babelHelpers: 'bundled',
-        exclude: 'node_modules/**'
-      })]
+      ]
     }
   }
 });
